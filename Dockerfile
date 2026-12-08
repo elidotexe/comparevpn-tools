@@ -22,16 +22,16 @@ WORKDIR /src
 
 # Restore first, so this layer is reused until the project or package versions change.
 COPY global.json Directory.Build.props Directory.Packages.props ./
-COPY CompareVPN.ISPLookup/CompareVPN.ISPLookup.csproj CompareVPN.ISPLookup/
-RUN dotnet restore CompareVPN.ISPLookup/CompareVPN.ISPLookup.csproj
+COPY CompareVPN.Tools.Api/CompareVPN.Tools.Api.csproj CompareVPN.Tools.Api/
+RUN dotnet restore CompareVPN.Tools.Api/CompareVPN.Tools.Api.csproj
 
-COPY CompareVPN.ISPLookup/ CompareVPN.ISPLookup/
+COPY CompareVPN.Tools.Api/ CompareVPN.Tools.Api/
 
 # APP_VERSION must not contain spaces: some build services pass it to Docker without quotes.
 ARG APP_VERSION=dev
-RUN echo "$APP_VERSION" > CompareVPN.ISPLookup/wwwroot/version.txt
+RUN echo "$APP_VERSION" > CompareVPN.Tools.Api/wwwroot/version.txt
 
-RUN dotnet publish CompareVPN.ISPLookup/CompareVPN.ISPLookup.csproj -c Release --no-restore -o /app/publish
+RUN dotnet publish CompareVPN.Tools.Api/CompareVPN.Tools.Api.csproj -c Release --no-restore -o /app/publish
 
 # ============================
 # Step 2: Download the datasets

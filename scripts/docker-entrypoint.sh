@@ -43,4 +43,4 @@ fi
 
 # Step 3: "exec" hands this process over to the app, so the stop signal from the container reaches it directly
 # and it can shut down cleanly.
-exec dotnet /app/CompareVPN.ISPLookup.dll
+exec dotnet /app/CompareVPN.Tools.Api.dll

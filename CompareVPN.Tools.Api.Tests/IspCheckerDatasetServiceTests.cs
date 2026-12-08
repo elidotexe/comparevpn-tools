@@ -4,7 +4,7 @@ using CompareVPN.Tools.IspChecker.AspNetCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace CompareVPN.Tools.IspChecker.Tests;
+namespace CompareVPN.Tools.Api.Tests;
 
 [TestFixture]
 public class IspCheckerDatasetServiceTests

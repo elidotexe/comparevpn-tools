@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
-namespace CompareVPN.Tools.IspChecker.Tests;
+namespace CompareVPN.Tools.Api.Tests;
 
 /// <summary>
 /// Writes small location files for tests, laid out like the DB-IP "IP to City Lite" file, so no test depends on the

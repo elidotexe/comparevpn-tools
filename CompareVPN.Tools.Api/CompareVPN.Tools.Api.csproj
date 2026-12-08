@@ -8,6 +8,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="CompareVPN.Tools.IspChecker.Tests" />
+    <InternalsVisibleTo Include="CompareVPN.Tools.Api.Tests" />
   </ItemGroup>
 </Project>

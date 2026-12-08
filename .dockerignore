@@ -13,7 +13,7 @@ data/
 **/bin/
 **/obj/
 artifacts/
-CompareVPN.Tools.IspChecker.Tests/
+CompareVPN.Tools.Api.Tests/
 # Browser code: served by the website that uses it, not by the API
 web/
 .git/

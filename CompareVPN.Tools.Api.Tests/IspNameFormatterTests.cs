@@ -1,6 +1,6 @@
 using CompareVPN.Data.Networks;
 
-namespace CompareVPN.Tools.IspChecker.Tests;
+namespace CompareVPN.Tools.Api.Tests;
 
 [TestFixture]
 public class IspNameFormatterTests

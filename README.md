@@ -1,11 +1,11 @@
-# CompareVPN.ISPLookup
+# CompareVPN Tools
 
 Who is your ISP? Find the internet provider, network (ASN), country and approximate location behind your IP
 address.
 An open-source tool for the [CompareVPN](https://comparevpn.co) website, which you can inspect or self-host.
 
-The solution contains one ASP.NET Core application, `CompareVPN.ISPLookup`.
-The repository and solution keep the broader CompareVPN Tools name for future tools.
+The solution contains one ASP.NET Core application, `CompareVPN.Tools.Api`, which serves the API for every
+tool that needs a server (now the ISP and IP lookup).
 Tools that run entirely in the visitor's browser, such as the WebRTC leak test and the speed test, keep their code in `web/`
 (see [Browser code](#browser-code-web)).
 
@@ -27,7 +27,7 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
 ./scripts/download-data.sh    # network list (~11 MB) and location file (~60 MB download)
-dotnet run --project CompareVPN.ISPLookup
+dotnet run --project CompareVPN.Tools.Api
 # open http://localhost:5180
 ```
 
@@ -314,14 +314,14 @@ next step once a download or upload takes about a second, so slower connections 
 ## Repository layout
 
 ```
-CompareVPN.ISPLookup/               Web application (the only project in the solution)
+CompareVPN.Tools.Api/               Web application (the only project in the solution)
   Addresses/                        Reading and classifying IP addresses
   Data/Networks/                    Network list (iptoasn.com), hosting list, provider-name tidying
   Data/Location/                    Approximate location (DB-IP City Lite)
   Web/                              Allowed websites (CORS), trusted proxies and who counts as one client for the limit
   Tools/IspChecker/                 The ISP checker: rules, answer types, endpoints and set-up
   wwwroot/index.html                ISP lookup page
-CompareVPN.Tools.IspChecker.Tests/  Standalone test project
+CompareVPN.Tools.Api.Tests/         Standalone test project
 web/                               Browser code for tools that run in the visitor's browser, with its tests
   webrtc-leak-test/                The WebRTC leak test
   speed-test/                      The internet speed test
@@ -338,7 +338,7 @@ when needed; separate libraries are unnecessary unless code needs to be distribu
 
 ```bash
 dotnet build
-dotnet test CompareVPN.Tools.IspChecker.Tests/CompareVPN.Tools.IspChecker.Tests.csproj
+dotnet test CompareVPN.Tools.Api.Tests/CompareVPN.Tools.Api.Tests.csproj
 ```
 
 The tests are kept outside the application solution so it contains only the runnable project.

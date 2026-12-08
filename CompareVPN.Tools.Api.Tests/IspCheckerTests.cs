@@ -3,7 +3,11 @@ using CompareVPN.Data.Location;
 using CompareVPN.Data.Networks;
 using Moq;
 
-namespace CompareVPN.Tools.IspChecker.Tests;
+namespace CompareVPN.Tools.Api.Tests;
+
+// Inside the namespace on purpose: from here "IspChecker" would otherwise mean the CompareVPN.Tools.IspChecker
+// namespace rather than the class of that name.
+using CompareVPN.Tools.IspChecker;
 
 [TestFixture]
 public class IspCheckerTests

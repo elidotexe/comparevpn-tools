@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CompareVPN.Tools.IspChecker.Tests;
+namespace CompareVPN.Tools.Api.Tests;
 
 /// <summary>
 /// Calls the running app the way a browser would, to pin down what the public API answers:

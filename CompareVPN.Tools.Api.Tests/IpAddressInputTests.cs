@@ -1,7 +1,7 @@
 using System.Net;
 using CompareVPN.Addresses;
 
-namespace CompareVPN.Tools.IspChecker.Tests;
+namespace CompareVPN.Tools.Api.Tests;
 
 [TestFixture]
 public class IpAddressInputTests

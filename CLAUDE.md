@@ -5,17 +5,17 @@ checker ("What is my ISP?"). The CompareVPN site builds the visible tool pages a
 visitor's browser. Anyone can read, run or self-host this code, so it is written to be understood by people who
 have never seen the CompareVPN site.
 
-- `CompareVPN.ISPLookup/`: the app (ASP.NET Core minimal API, .NET 10, no database). Each tool lives in its own
+- `CompareVPN.Tools.Api/`: the app (ASP.NET Core minimal API, .NET 10, no database). Each tool lives in its own
   folder under `Tools/` (now only `Tools/IspChecker/`); what tools share sits beside it in `Data/`, `Addresses/`
   and `Web/` (see "How the code is organised"). `wwwroot/index.html` is a small demo page, not the production
   page.
 - `web/`: browser code for tools that run entirely in the visitor's browser (e.g. `web/webrtc-leak-test/`),
   plain TypeScript with Vitest tests. Checks: `npm ci`, `npm run typecheck` and `npm test` in `web/`.
-- `CompareVPN.Tools.IspChecker.Tests/`: NUnit + Moq tests. They are kept out of `CompareVPN.Tools.slnx` on
+- `CompareVPN.Tools.Api.Tests/`: NUnit + Moq tests. They are kept out of `CompareVPN.Tools.slnx` on
   purpose, so run them by path.
 - Build: `dotnet build` (from repo root). `TreatWarningsAsErrors` is on, so a warning fails the build.
-- Run tests: `dotnet test CompareVPN.Tools.IspChecker.Tests/CompareVPN.Tools.IspChecker.Tests.csproj`
-- Run locally: `./scripts/download-data.sh`, then `dotnet run --project CompareVPN.ISPLookup` (port 5180).
+- Run tests: `dotnet test CompareVPN.Tools.Api.Tests/CompareVPN.Tools.Api.Tests.csproj`
+- Run locally: `./scripts/download-data.sh`, then `dotnet run --project CompareVPN.Tools.Api` (port 5180).
 - Package versions live in `Directory.Packages.props`; shared build settings in `Directory.Build.props`.
 - Formatting: follow `.editorconfig` (4-space indent in C#).
 
@@ -93,7 +93,7 @@ The app has one folder per tool, and folders for what tools share. Each folder i
 (`CompareVPN.<Folder>`, e.g. `CompareVPN.Data.Networks`):
 
 ```
-CompareVPN.ISPLookup/
+CompareVPN.Tools.Api/
   Addresses/        Reading and classifying IP addresses (private or public, typed input)
   Data/             Downloaded data files that reload while the app runs
     Networks/       Which network owns an address (iptoasn.com), the hosting list, tidy provider names
@@ -278,7 +278,7 @@ public sealed class IspChecker(IAsnDataSource dataSource)
 }
 ```
 
-Reference files already in this style, under `CompareVPN.ISPLookup/`:
+Reference files already in this style, under `CompareVPN.Tools.Api/`:
 `Tools/IspChecker/AspNetCore/IspCheckerEndpointRouteBuilderExtensions.cs` (endpoints), `Tools/IspChecker/IspChecker.cs`
 (the tool, the full version of the example above), `Data/Networks/IpToAsnFileDataSource.cs` (a data source) and
 `Tools/IspChecker/AspNetCore/IspCheckerDatasetService.cs` (background work).

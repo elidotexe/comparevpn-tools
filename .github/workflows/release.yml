@@ -14,8 +14,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
-      - run: dotnet test CompareVPN.Tools.IspChecker.Tests/CompareVPN.Tools.IspChecker.Tests.csproj -c Release
-      - run: dotnet publish CompareVPN.ISPLookup/CompareVPN.ISPLookup.csproj -c Release -o artifacts
+      - run: dotnet test CompareVPN.Tools.Api.Tests/CompareVPN.Tools.Api.Tests.csproj -c Release
+      - run: dotnet publish CompareVPN.Tools.Api/CompareVPN.Tools.Api.csproj -c Release -o artifacts
       - uses: actions/upload-artifact@v4
         with:
           name: comparevpn-tools

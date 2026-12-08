@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CompareVPN.ISPLookup\CompareVPN.ISPLookup.csproj" />
+    <ProjectReference Include="..\CompareVPN.Tools.Api\CompareVPN.Tools.Api.csproj" />
   </ItemGroup>
 
 </Project>

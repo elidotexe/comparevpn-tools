@@ -16,7 +16,7 @@ jobs:
           global-json-file: global.json
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
-      - run: dotnet test CompareVPN.Tools.IspChecker.Tests/CompareVPN.Tools.IspChecker.Tests.csproj -c Release
+      - run: dotnet test CompareVPN.Tools.Api.Tests/CompareVPN.Tools.Api.Tests.csproj -c Release
 
   # The browser code for tools that run in the visitor's browser (web/), with its own tests.
   web:
