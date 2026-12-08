@@ -101,7 +101,7 @@ Invalid values stop the app at startup with a message naming the bad entry.
 | `AllowedOrigins` | *(empty: CORS off)* | Sites whose browser JavaScript may call the API, e.g. `https://comparevpn.co`. Supports `https://*.example.com` and `*`. |
 | `ReloadCheckInterval` | `00:01:00` | How often to check the dataset files for changes. `00:00:00` disables reloading. |
 | `MaxDataAge` | `3.00:00:00` | Older data makes `/healthz` report `Degraded`. |
-| `LookupRequestsPerMinute` | `30` | Per-client limit for `GET /api/tools/isp/{ip}`. |
+| `LookupRequestsPerMinute` | `30` | Per-client limit for `GET /api/tools/isp/{ip}`. An IPv6 client's whole `/64` block counts as one client. |
 
 ## Calling the API from a browser
 
@@ -315,7 +315,7 @@ CompareVPN.ISPLookup/               Web application (the only project in the sol
   Addresses/                        Reading and classifying IP addresses
   Data/Networks/                    Network list (iptoasn.com), hosting list, provider-name tidying
   Data/Location/                    Approximate location (DB-IP City Lite)
-  Web/                              Allowed websites (CORS) and trusted proxies settings
+  Web/                              Allowed websites (CORS), trusted proxies and who counts as one client for the limit
   Tools/IspChecker/                 The ISP checker: rules, answer types, endpoints and set-up
   wwwroot/index.html                ISP lookup page
 CompareVPN.Tools.IspChecker.Tests/  Standalone test project

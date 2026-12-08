@@ -162,8 +162,9 @@ public static class IspCheckerServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Step 5: Limits typed-address lookups per visitor. The visitor's address is only kept in memory, to count their
-    /// lookups in the current minute; it is never logged or stored.
+    /// Step 5: Limits typed-address lookups per visitor (an IPv6 visitor's whole /64 block counts as one, see
+    /// <see cref="LookupLimitKey"/>). The visitor's address is only kept in memory, to count their lookups in the
+    /// current minute; it is never logged or stored.
     /// </summary>
     private static void AddRateLimiting(this IServiceCollection services)
     {
@@ -176,7 +177,7 @@ public static class IspCheckerServiceCollectionExtensions
             {
                 var options = context.RequestServices.GetRequiredService<IOptions<IspCheckerOptions>>().Value;
                 return RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
+                    LookupLimitKey.For(context.Connection.RemoteIpAddress),
                     _ => new FixedWindowRateLimiterOptions
                     {
                         PermitLimit = Math.Max(1, options.LookupRequestsPerMinute),

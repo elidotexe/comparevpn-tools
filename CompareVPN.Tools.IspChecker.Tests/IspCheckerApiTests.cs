@@ -282,6 +282,40 @@ public class IspCheckerApiTests
     }
 
     [Test]
+    public async Task Lookup_CountsAnIPv6CallersWholeBlockAsOneCaller()
+    {
+        // A home IPv6 connection usually gets a whole /64 block and can switch addresses within it at will.
+        using var app = StartApp(("LookupRequestsPerMinute", "1"));
+
+        await Send(app, "/api/tools/isp/73.1.2.3", clientIp: "2001:db8:1:2::1");
+        var sameBlock = await Send(app, "/api/tools/isp/73.1.2.3", clientIp: "2001:db8:1:2:ffff::9");
+
+        Assert.That(sameBlock.StatusCode, Is.EqualTo(HttpStatusCode.TooManyRequests));
+    }
+
+    [Test]
+    public async Task Lookup_LimitsDifferentIPv6BlocksSeparately()
+    {
+        using var app = StartApp(("LookupRequestsPerMinute", "1"));
+
+        await Send(app, "/api/tools/isp/73.1.2.3", clientIp: "2001:db8:1:2::1");
+        var otherBlock = await Send(app, "/api/tools/isp/73.1.2.3", clientIp: "2001:db8:1:3::1");
+
+        Assert.That(otherBlock.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+    }
+
+    [Test]
+    public async Task Lookup_CountsAnIPv4AddressWrittenInIPv6FormAsTheSameCaller()
+    {
+        using var app = StartApp(("LookupRequestsPerMinute", "1"));
+
+        await Send(app, "/api/tools/isp/73.1.2.3", clientIp: "1.1.1.1");
+        var sameCaller = await Send(app, "/api/tools/isp/73.1.2.3", clientIp: "::ffff:1.1.1.1");
+
+        Assert.That(sameCaller.StatusCode, Is.EqualTo(HttpStatusCode.TooManyRequests));
+    }
+
+    [Test]
     public async Task Visitor_IsNotRateLimited()
     {
         using var app = StartApp(("LookupRequestsPerMinute", "1"));
