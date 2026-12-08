@@ -189,9 +189,12 @@ answers normally with `"location": null`, logs one warning with the path it trie
 reports `Degraded`; set `LocationDataFilePath` to an empty value to turn location off and silence both.
 
 Memory: about 200 MB with the network dataset loaded, peaking around 300 MB while a reload holds both
-copies. The location file (about 130 MB) is opened as it is rather than loaded into lists, so its pages are
-shared with the operating system's file cache and only the parts used are read in. A container limit of
-384 MB leaves enough headroom.
+copies. The location file (about 130 MB) is read straight from the disk (memory-mapped) rather than loaded
+into memory, so its pages are shared with the operating system's file cache and only the parts used are read
+in. A container limit of 384 MB leaves enough headroom.
+
+Because of that, replace the location file by writing the new copy beside it and renaming it into place, as
+`scripts/download-data.sh` does. Writing over the file in place while the app runs corrupts the copy in use.
 
 ### Health check
 

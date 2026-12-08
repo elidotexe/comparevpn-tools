@@ -103,8 +103,7 @@ public class DbIpCityFileDataSourceTests
         WriteFile();
         using var source = await LoadedSource();
 
-        TestLocationFile.Write(_path, ("8.8.8.0/24", TestLocationFile.Place("Ashburn", "Virginia", "US", 39.04, -77.49)));
-        File.SetLastWriteTimeUtc(_path, DateTime.UtcNow.AddMinutes(1));
+        ReplaceFile(newFile => TestLocationFile.Write(newFile, ("8.8.8.0/24", TestLocationFile.Place("Ashburn", "Virginia", "US", 39.04, -77.49))));
         var outcome = await source.ReloadIfChangedAsync();
 
         Assert.Multiple(async () =>
@@ -120,8 +119,7 @@ public class DbIpCityFileDataSourceTests
         WriteFile();
         using var source = await LoadedSource();
 
-        await File.WriteAllTextAsync(_path, "not a location file");
-        File.SetLastWriteTimeUtc(_path, DateTime.UtcNow.AddMinutes(1));
+        ReplaceFile(newFile => File.WriteAllText(newFile, "not a location file"));
 
         Assert.Multiple(async () =>
         {
@@ -152,6 +150,18 @@ public class DbIpCityFileDataSourceTests
         ("8.8.8.0/24", TestLocationFile.Place("Mountain View", "California", "US", 37.422, -122.085)),
         ("81.2.69.0/24", TestLocationFile.Place(null, null, "GB", null, null)),
         ("2001:4860::/32", TestLocationFile.Place("Montreal", "Quebec", "CA", 45.5019, -73.5674)));
+
+    /// <summary>
+    /// Replaces the file the way scripts/download-data.sh does: writes the new file beside it, then renames it into
+    /// place. The open file is shared with the system's file cache, so it must never be written over in place.
+    /// </summary>
+    private void ReplaceFile(Action<string> writeNewFile)
+    {
+        var newFile = _path + ".new";
+        writeNewFile(newFile);
+        File.Move(newFile, _path, overwrite: true);
+        File.SetLastWriteTimeUtc(_path, DateTime.UtcNow.AddMinutes(1));
+    }
 
     private async Task<DbIpCityFileDataSource> LoadedSource()
     {

@@ -11,7 +11,8 @@ namespace CompareVPN.Data.Location;
 ///
 /// In plain terms, here is what happens:
 ///   1. When asked to check the file (at start-up, then every minute), it opens the file if it is new or has changed.
-///      The file is a ready-made search tree, so it is used as it is rather than read into a list first.
+///      The file is a ready-made search tree, so it is read straight from the disk rather than copied into memory:
+///      the computer keeps the parts in use in its file cache and can free them again when memory is short.
 ///   2. To answer a question, it follows the tree to the address's entry and picks out the place's details.
 ///   3. A newer file is opened in full before it replaces the old one, and the old one is closed only once no
 ///      lookup is still using it.
@@ -19,6 +20,9 @@ namespace CompareVPN.Data.Location;
 ///   and the rest of the lookup goes ahead. A broken new file never replaces a good one.
 /// </summary>
 /// <remarks>
+/// Because the open file is read straight from the disk, a new copy must be renamed into place (as
+/// <c>scripts/download-data.sh</c> does), never written over the old one while the app runs.
+///
 /// The file is licensed under Creative Commons Attribution 4.0: any page that shows its results must link to
 /// https://db-ip.com (see the README).
 /// </remarks>
@@ -83,7 +87,9 @@ public sealed class DbIpCityFileDataSource(string filePath) : ILocationDataSourc
             }
 
             // Step 1c: Open the new file away from the lookups (this throws if it is broken), then swap it in (step 3).
-            var reader = await Task.Run(() => new Reader(filePath, FileAccessMode.Memory), cancellationToken);
+            // "Memory mapped" reads it from the disk as needed; the library's "Memory" mode would keep a full copy
+            // (about 130 MB) in memory the computer can't free, and two copies during each monthly swap.
+            var reader = await Task.Run(() => new Reader(filePath, FileAccessMode.MemoryMapped), cancellationToken);
             SwapIn(new OpenFile(reader, lastChanged));
             return DatasetReloadOutcome.Loaded;
         }
