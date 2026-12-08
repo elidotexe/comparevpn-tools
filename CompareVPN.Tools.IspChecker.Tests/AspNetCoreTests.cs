@@ -1,4 +1,6 @@
 using System.Net;
+using CompareVPN.Data;
+using CompareVPN.Data.Location;
 using CompareVPN.Data.Networks;
 using CompareVPN.Tools.IspChecker.AspNetCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -39,21 +41,72 @@ public class IspCheckerHealthCheckTests
     [Test]
     public async Task Healthy_ForCustomDataSource()
     {
-        var check = new IspCheckerHealthCheck(Mock.Of<IAsnDataSource>(), Options.Create(new IspCheckerOptions()), new FixedTime(Now));
+        var check = new IspCheckerHealthCheck(
+            Mock.Of<IAsnDataSource>(), new NoLocationData(), Options.Create(new IspCheckerOptions()), new FixedTime(Now));
 
         var result = await check.CheckHealthAsync(new HealthCheckContext());
 
         Assert.That(result.Status, Is.EqualTo(HealthStatus.Healthy));
     }
 
-    private static Task<HealthCheckResult> Check(bool isLoaded, DateTimeOffset? updatedAt)
+    [Test]
+    public async Task Healthy_WhenTheLocationFileIsLoaded()
+    {
+        var result = await Check(isLoaded: true, updatedAt: Now.AddHours(-20), location: LocationFile(isLoaded: true));
+
+        Assert.That(result.Status, Is.EqualTo(HealthStatus.Healthy));
+    }
+
+    [Test]
+    public async Task Degraded_WhenTheLocationFileIsTurnedOnButNotLoaded()
+    {
+        var result = await Check(isLoaded: true, updatedAt: Now.AddHours(-20), location: LocationFile(isLoaded: false));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Status, Is.EqualTo(HealthStatus.Degraded));
+            Assert.That(result.Description, Does.Contain("Location dataset is not loaded"));
+        });
+    }
+
+    [Test]
+    public async Task Degraded_NamesBothProblems_WhenTheListIsOldAndTheLocationFileIsMissing()
+    {
+        var result = await Check(isLoaded: true, updatedAt: Now.AddDays(-4), location: LocationFile(isLoaded: false));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Status, Is.EqualTo(HealthStatus.Degraded));
+            Assert.That(result.Description, Does.Contain("days old"));
+            Assert.That(result.Description, Does.Contain("Location dataset is not loaded"));
+        });
+    }
+
+    [Test]
+    public async Task Unhealthy_WhenTheListIsNotLoaded_EvenIfTheLocationFileIsMissingToo()
+    {
+        var result = await Check(isLoaded: false, updatedAt: null, location: LocationFile(isLoaded: false));
+
+        Assert.That(result.Status, Is.EqualTo(HealthStatus.Unhealthy));
+    }
+
+    // Location turned off (an empty LocationDataFilePath) leaves health to the list of networks alone.
+    private static Task<HealthCheckResult> Check(bool isLoaded, DateTimeOffset? updatedAt, ILocationDataSource? location = null)
     {
         var source = new Mock<IReloadableAsnDataSource>();
         source.SetupGet(s => s.IsLoaded).Returns(isLoaded);
         source.SetupGet(s => s.DataUpdatedAt).Returns(updatedAt);
         var options = Options.Create(new IspCheckerOptions { MaxDataAge = TimeSpan.FromDays(3) });
 
-        return new IspCheckerHealthCheck(source.Object, options, new FixedTime(Now)).CheckHealthAsync(new HealthCheckContext());
+        return new IspCheckerHealthCheck(source.Object, location ?? new NoLocationData(), options, new FixedTime(Now))
+            .CheckHealthAsync(new HealthCheckContext());
+    }
+
+    private static ILocationDataSource LocationFile(bool isLoaded)
+    {
+        var file = new Mock<ILocationDataSource>();
+        file.As<IReloadableDataFile>().SetupGet(f => f.IsLoaded).Returns(isLoaded);
+        return file.Object;
     }
 
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider

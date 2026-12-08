@@ -116,7 +116,7 @@ public class IspCheckerApiTests
     }
 
     [Test]
-    public async Task Health_StaysHealthy_WithoutTheLocationFile()
+    public async Task Health_IsDegradedButStillOk_WithoutTheLocationFile()
     {
         using var app = StartApp();
         var client = app.CreateClient();
@@ -124,7 +124,24 @@ public class IspCheckerApiTests
 
         var response = await client.GetAsync("/healthz");
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.Multiple(async () =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(await response.Content.ReadAsStringAsync(), Is.EqualTo("Degraded"));
+        });
+    }
+
+    [Test]
+    public async Task Health_IsHealthy_OnceTheLocationFileIsLoadedToo()
+    {
+        TestLocationFile.Write(_locationPath, ("73.1.0.0/16", TestLocationFile.Place("Plant City", "Florida", "US", 28.0186, -82.1129)));
+        using var app = StartApp();
+        var client = app.CreateClient();
+        await ReadJsonOnceLocationIsLoaded(app, "/api/tools/isp/73.1.2.3");
+
+        var response = await client.GetAsync("/healthz");
+
+        Assert.That(await response.Content.ReadAsStringAsync(), Is.EqualTo("Healthy"));
     }
 
     [Test]
@@ -368,9 +385,9 @@ public class IspCheckerApiTests
     }
 
     [Test]
-    public async Task Health_IsHealthy_OnceDatasetIsLoaded()
+    public async Task Health_IsHealthy_OnceDatasetIsLoaded_WhenLocationIsTurnedOff()
     {
-        using var app = StartApp();
+        using var app = StartApp(("LocationDataFilePath", ""));
         var client = app.CreateClient();
 
         // A lookup waits for the first load, so the health check sees the loaded data afterwards.

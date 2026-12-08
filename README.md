@@ -185,8 +185,8 @@ If the file is missing at startup the app still starts, logs a warning with the 
 returns `503` from the API and picks the file up as soon as it appears.
 
 The location file (`LocationDataFilePath`) is checked and swapped in the same way. Without it the API
-answers normally with `"location": null`, and logs one warning with the path it tried; set
-`LocationDataFilePath` to an empty value to turn location off and silence that warning.
+answers normally with `"location": null`, logs one warning with the path it tried, and `/healthz`
+reports `Degraded`; set `LocationDataFilePath` to an empty value to turn location off and silence both.
 
 Memory: about 200 MB with the network dataset loaded, peaking around 300 MB while a reload holds both
 copies. The location file (about 130 MB) is opened as it is rather than loaded into lists, so its pages are
@@ -199,8 +199,8 @@ shared with the operating system's file cache and only the parts used are read i
 
 | Status | HTTP | Meaning |
 |---|---|---|
-| `Healthy` | 200 | Dataset loaded and fresh (the optional location file doesn't affect health) |
-| `Degraded` | 200 | Dataset loaded but older than `MaxDataAge`: the refresh job is probably failing |
+| `Healthy` | 200 | Dataset loaded and fresh, and the location file loaded (or location turned off) |
+| `Degraded` | 200 | Lookups work, but the dataset is older than `MaxDataAge` (the refresh job is probably failing), or location is turned on and its file isn't loaded (answers have `"location": null`) |
 | `Unhealthy` | 503 | Dataset not loaded yet; lookups would return `503` |
 
 Use it as a readiness check, or as a Docker `HEALTHCHECK`.
